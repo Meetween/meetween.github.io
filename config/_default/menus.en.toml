@@ -22,8 +22,8 @@ url = "publications/"
 weight = 3
 
 [[main]]
-name = "Dissemination"
-url = "dissemination/"
+name = "Updates"
+url = "updates/"
 weight = 4
 
 # [[main]]

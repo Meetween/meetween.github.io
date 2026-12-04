@@ -1,0 +1,53 @@
+name: Validate website and writer
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: writer-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  writer-validation:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.123.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.3"
+          python-version: "3.12"
+      - run: uv sync --locked --group dev
+      - run: uv run meetween-check-secrets
+      - run: uv run pytest
+      - name: Check macOS launcher syntax
+        run: bash -n scripts/start-writer.sh "Start Writer.command"
+      - name: Validate articles
+        run: uv run meetween-validate
+      - name: Enforce writer publication boundaries
+        if: startsWith(github.head_ref, 'writer/')
+        env:
+          WRITER_BASE: ${{ github.event.pull_request.base.sha }}
+          WRITER_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: uv run meetween-validate --writer-base "$WRITER_BASE" --writer-head "$WRITER_HEAD"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install Hugo
+        run: |
+          wget -q -O "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+      - run: sudo snap install dart-sass
+      - run: npm ci
+      - run: npm run test:writer
+      - name: Build production website without deploying
+        env:
+          HUGO_ENVIRONMENT: production
+        run: npm run build
+# The Windows setup test lives in writer-windows.yml. It runs only when the
+# writer itself changes, so article publications do not wait for it.

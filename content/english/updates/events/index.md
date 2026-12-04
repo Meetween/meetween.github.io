@@ -1,9 +1,10 @@
 ---
-title: "Participation in Dissemination Events"
-meta_title: "Dissemination"
+title: "Dissemination events archive"
+meta_title: "Dissemination events archive"
 description: "Dissemination"
 image: "/images/logo.png"
 draft: false
+layout: "events"
 ---
 The Meetween consortium engaged in the following dissemination activities:
 

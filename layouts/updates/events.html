@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ partial "page-header" . }}
+<section class="section-sm"><div class="container"><article class="update-article">
+  <a class="update-back" href="{{ `updates/` | relLangURL }}">← Back to Updates</a>
+  <div class="content">{{ .Content }}</div>
+</article></div></section>
+{{ end }}

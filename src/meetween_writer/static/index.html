@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="writer-session" content="__SESSION__" />
+    <title>MEETWEEN Writer</title>
+    <link rel="stylesheet" href="/assets/vendor/quill.snow.css" />
+    <link rel="stylesheet" href="/assets/writer.css" />
+    <script defer src="/assets/vendor/quill.js"></script>
+    <script defer src="/assets/writer.js"></script>
+  </head>
+  <body>
+    <header>
+      <div><strong>MEETWEEN</strong><span>Writer</span></div>
+      <p id="connection">Checking your GitHub connection…</p>
+    </header>
+    <main>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <section id="onboarding">
+        <h1>Write an update</h1>
+        <p>
+          Connect the GitHub account that a MEETWEEN administrator invited. Your
+          drafts stay on this computer until you publish.
+        </p>
+        <ol class="steps">
+          <li>
+            Click <strong>Connect to GitHub</strong>. A GitHub page opens in
+            your browser.
+          </li>
+          <li>Type or paste the code shown here into that page.</li>
+          <li>
+            Choose <strong>Authorize</strong>, then come back to this window.
+          </li>
+        </ol>
+        <button id="connect" class="primary">Connect to GitHub</button>
+        <p id="auth-message"></p>
+        <div id="auth-code-box" class="device-code-box" hidden>
+          <p class="hint">
+            Your one-time code (already copied, so you can paste it):
+          </p>
+          <p id="auth-code" class="device-code"></p>
+          <button type="button" id="copy-code">Copy code</button
+          ><a
+            href="https://github.com/login/device"
+            target="_blank"
+            rel="noopener"
+            >Open the GitHub page again</a
+          >
+        </div>
+      </section>
+      <div id="workspace" hidden>
+        <nav aria-label="Writer sections">
+          <button id="new">New article</button
+          ><button id="manage">Manage articles</button
+          ><button id="history">Publication history</button>
+        </nav>
+        <section id="manage-view">
+          <h1>Manage articles</h1>
+          <p>Choose a draft or published article to edit it.</p>
+          <button id="refresh">Refresh articles</button>
+          <h2>Local drafts</h2>
+          <div id="draft-list" class="article-list"></div>
+          <h2>Published articles</h2>
+          <div id="article-list" class="article-list"></div>
+        </section>
+        <section id="history-view" hidden>
+          <h1>Publication history</h1>
+          <p>
+            Publication continues while this app is running. Reopen it later to
+            resume tracking.
+          </p>
+          <div id="job-list"></div>
+        </section>
+        <section id="editor-view" hidden>
+          <h1 id="editor-heading">New article</h1>
+          <p id="saved" aria-live="polite">Draft</p>
+          <form id="article-form">
+            <label for="title">Title</label
+            ><input id="title" maxlength="180" required />
+            <label for="image">Main image</label
+            ><input
+              id="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp" />
+            <p class="hint">
+              One JPEG, PNG or WebP, under 15 MB. Used for the article and its
+              card.
+            </p>
+            <img
+              id="image-preview"
+              class="image-preview"
+              alt="Selected article image"
+              hidden />
+            <label for="image-alt">Image description</label
+            ><input id="image-alt" maxlength="500" required />
+            <p class="hint">
+              Briefly describe what the image shows for readers who cannot see
+              it.
+            </p>
+            <label for="description">Preview text</label
+            ><textarea
+              id="description"
+              rows="3"
+              maxlength="500"
+              required></textarea>
+            <p class="hint">
+              A short introduction displayed on the Updates card.
+            </p>
+            <label for="tags">Tags (optional)</label
+            ><input id="tags" placeholder="Speech translation, Research" />
+            <p class="hint">Separate topics with commas. Up to ten tags.</p>
+            <label id="body-label">Article text</label>
+            <div id="body" aria-labelledby="body-label"></div>
+            <div class="actions">
+              <button type="button" id="save">Save draft</button
+              ><button type="button" id="preview">Preview</button
+              ><button type="submit" id="publish" class="primary">
+                Publish article
+              </button>
+            </div>
+            <div class="actions secondary">
+              <button type="button" id="discard">Discard local draft</button
+              ><button type="button" id="remove" hidden>
+                Remove published article
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <dialog id="preview-dialog">
+        <button id="close-preview">Close preview</button>
+        <p class="hint">
+          Local content preview. GitHub checks the full Hugo website before
+          publishing.
+        </p>
+        <h2>Updates card</h2>
+        <div id="card-preview"></div>
+        <hr />
+        <h2>Article page</h2>
+        <article id="page-preview"></article>
+      </dialog>
+      <dialog id="confirm-dialog">
+        <form method="dialog">
+          <h2 id="confirm-title">Publish this article?</h2>
+          <p id="confirm-copy"></p>
+          <p>
+            This publishes changes to the public website repository and starts
+            deployment. Local drafts are not uploaded until you confirm.
+          </p>
+          <div class="actions">
+            <button value="cancel" autofocus>Cancel</button
+            ><button value="confirm" class="primary" id="confirm-button">
+              Publish article
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <footer>
+      Drafts are stored on this computer. Keep the terminal open while writing
+      or publishing. <span id="repo-name"></span>
+    </footer>
+  </body>
+</html>

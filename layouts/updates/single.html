@@ -1,0 +1,10 @@
+{{ define "main" }}
+<section class="section-sm"><div class="container"><article class="update-article">
+  <a class="update-back" href="{{ `updates/` | relLangURL }}">← Back to Updates</a>
+  <h1>{{ .Title }}</h1>
+  <time datetime="{{ .Date.Format `2006-01-02` }}">{{ .Date.Format "2 January 2006" }}</time>
+  {{ with .Resources.GetMatch .Params.image }}{{ $hero := .Resize "1600x webp" }}<img class="update-hero" src="{{ $hero.RelPermalink }}" width="{{ $hero.Width }}" height="{{ $hero.Height }}" alt="{{ $.Params.image_alt }}">{{ end }}
+  {{ with .Params.tags }}<ul class="update-tags" aria-label="Article topics">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+  <div class="content">{{ .Content }}</div>
+</article></div></section>
+{{ end }}

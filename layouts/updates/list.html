@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{ partial "page-header" . }}
+<section class="section-sm"><div class="container updates-page">
+  <div class="content updates-intro">{{ .Content }}</div>
+  <p class="updates-archive"><a href="{{ `updates/events/` | relLangURL }}">View the dissemination events archive →</a></p>
+  {{ $articles := where .RegularPages "Params.article_id" "ne" nil }}
+  {{ $paginator := .Paginate ($articles.ByDate.Reverse) 9 }}
+  <div class="updates-grid">
+    {{ range $paginator.Pages }}{{ partial "updates/card.html" . }}{{ end }}
+  </div>
+  {{ if not $articles }}<div class="updates-empty"><h2>Updates are on their way</h2><p>Visit again soon for stories and news from MEETWEEN.</p></div>{{ end }}
+  {{ partial "components/pagination.html" . }}
+</div></section>
+{{ end }}

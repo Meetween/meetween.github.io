@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "meetween-writer"
+version = "0.1.0"
+description = "Local article editor for the MEETWEEN Hugo website"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "pillow>=11,<13",
+  "pydantic>=2.10,<3",
+  "pyyaml>=6,<7",
+  "markdown-it-py>=3,<5",
+  "bleach>=6,<7",
+  "platformdirs>=4,<5",
+  "filelock>=3,<4",
+]
+
+[project.scripts]
+meetween-writer = "meetween_writer.main:main"
+meetween-setup = "meetween_writer.bootstrap:main"
+meetween-validate = "meetween_writer.validation:main"
+meetween-check-secrets = "meetween_writer.secrets:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "httpx>=0.28,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

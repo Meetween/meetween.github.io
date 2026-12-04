@@ -1,0 +1,6 @@
+<article class="update-card">
+  <a href="{{ .RelPermalink }}">
+    {{ with .Resources.GetMatch .Params.image }}{{ $thumb := .Fill "720x450 webp" }}<img src="{{ $thumb.RelPermalink }}" width="720" height="450" alt="{{ $.Params.image_alt }}" loading="lazy">{{ end }}
+    <div class="update-card-copy"><time datetime="{{ .Date.Format `2006-01-02` }}">{{ .Date.Format "2 January 2006" }}</time><h2>{{ .Title }}</h2><p>{{ .Params.description }}</p><span class="update-read">Read article →</span></div>
+  </a>
+</article>

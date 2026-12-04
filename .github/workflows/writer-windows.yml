@@ -1,0 +1,49 @@
+# Context: Writers on Windows install and run the writer on their own computers.
+# What it does: Run the first-launch setup and the writer tests on Windows.
+# Purpose: A change to the writer cannot silently break Windows writers. Article
+# publications change only content, so they do not trigger (or wait for) this.
+name: Test writer on Windows
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "tests/**"
+      - "Start Writer.bat"
+      - "Start Writer.command"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".python-version"
+      - "package.json"
+      - "package-lock.json"
+      - ".gitattributes"
+      - ".github/workflows/writer-windows.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: writer-windows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-writer-setup:
+    runs-on: windows-latest
+    env:
+      MEETWEEN_WRITER_TOOL_DIR: ${{ runner.temp }}/meetween-writer-tools
+    steps:
+      - uses: actions/checkout@v4
+      # Writers' launcher (Start Writer.bat) uses Windows PowerShell 5.1, not pwsh.
+      - name: Run the first-launch setup as writers do
+        shell: powershell
+        run: '& .\scripts\start-writer.ps1 --help; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }'
+      - name: Run writer tests on Windows
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:MEETWEEN_WRITER_TOOL_DIR\bin;$env:PATH"
+          uv run --group dev pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:writer
