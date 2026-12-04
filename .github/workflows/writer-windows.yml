@@ -28,16 +28,19 @@ concurrency:
 jobs:
   windows-writer-setup:
     runs-on: windows-latest
-    env:
-      MEETWEEN_WRITER_TOOL_DIR: ${{ runner.temp }}/meetween-writer-tools
     steps:
       - uses: actions/checkout@v4
       # Writers' launcher (Start Writer.bat) uses Windows PowerShell 5.1, not pwsh.
+      # The runner context is only available at step level, not in job env.
       - name: Run the first-launch setup as writers do
         shell: powershell
+        env:
+          MEETWEEN_WRITER_TOOL_DIR: ${{ runner.temp }}/meetween-writer-tools
         run: '& .\scripts\start-writer.ps1 --help; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }'
       - name: Run writer tests on Windows
         shell: pwsh
+        env:
+          MEETWEEN_WRITER_TOOL_DIR: ${{ runner.temp }}/meetween-writer-tools
         run: |
           $env:PATH = "$env:MEETWEEN_WRITER_TOOL_DIR\bin;$env:PATH"
           uv run --group dev pytest -q
