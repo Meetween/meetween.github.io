@@ -216,8 +216,12 @@ dialog::backdrop {
   font-size: 2.5rem;
 }
 #page-preview img {
-  width: 100%;
+  display: block;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: 36rem;
+  margin: 0 auto;
 }
 #page-preview .tags {
   display: flex;
