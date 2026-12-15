@@ -108,10 +108,17 @@ function save() {
   saveQueue = saveQueue
     .catch(() => {})
     .then(async () => {
-      const saved = await api("drafts/" + key, {
-        method: "PUT",
-        body: JSON.stringify({ article }),
-      });
+      let saved;
+      try {
+        saved = await api("drafts/" + key, {
+          method: "PUT",
+          body: JSON.stringify({ article }),
+        });
+      } catch (e) {
+        if (draft && draft.id === key)
+          $("saved").textContent = "Not saved: see the message above";
+        throw e;
+      }
       if (draft && draft.id === key) {
         draft.article = saved.article;
         savedRevision = Math.max(savedRevision, revision);
@@ -134,22 +141,26 @@ async function openDraft(value) {
   if (draft) await save();
   clearTimeout(saveTimer);
   loading = true;
-  draft = value;
-  writeRevision = savedRevision = 0;
-  $("title").value = value.article.title;
-  $("description").value = value.article.description;
-  $("image-alt").value = value.article.image_alt;
-  $("tags").value = value.article.tags.join(", ");
-  editor.setContents(value.article.delta);
-  $("image").value = "";
-  showImage(value.image);
-  $("remove").hidden = !Object.keys(value.baseline).length;
-  $("editor-heading").textContent = Object.keys(value.baseline).length
-    ? "Edit article"
-    : "New article";
-  $("saved").textContent = "Saved on this computer";
-  view("editor");
-  loading = false;
+  try {
+    draft = value;
+    writeRevision = savedRevision = 0;
+    $("title").value = value.article.title;
+    $("description").value = value.article.description;
+    $("image-alt").value = value.article.image_alt;
+    $("tags").value = value.article.tags.join(", ");
+    editor.setContents(value.article.delta);
+    $("image").value = "";
+    showImage(value.image);
+    $("remove").hidden = !Object.keys(value.baseline).length;
+    $("editor-heading").textContent = Object.keys(value.baseline).length
+      ? "Edit article"
+      : "New article";
+    $("saved").textContent = "Saved on this computer";
+    view("editor");
+  } finally {
+    // A draft that fails to open must not leave saving switched off.
+    loading = false;
+  }
 }
 function showImage(data) {
   $("image-preview").hidden = !data;
@@ -389,7 +400,15 @@ $("history").onclick = action(async () => {
   await jobs();
 });
 $("refresh").onclick = action(refresh);
-$("save").onclick = action(save);
+$("save").onclick = action(async () => {
+  // Context: Changes are saved automatically, so a click often changes nothing
+  // visible. Say clearly where the draft is, and that it is not online yet.
+  await save();
+  notice(
+    "Draft saved on this computer. It is not on the website until you click " +
+      "Publish article. Find it later under Manage articles → Local drafts.",
+  );
+});
 for (const id of ["title", "description", "image-alt", "tags"])
   $(id).addEventListener("input", scheduleSave);
 editor.on("text-change", scheduleSave);

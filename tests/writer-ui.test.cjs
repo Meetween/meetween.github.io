@@ -49,6 +49,7 @@ test('real Quill editor creates and reopens a saved article draft',async t=>{
  const {w,drafts}=await harness(t);const $=id=>w.document.getElementById(id);
  await $('new').onclick();input(w,'title','A new story');input(w,'description','A short preview');input(w,'image-alt','A meeting');
  w.writerTest.editor.setText('Article body\n');await $('save').onclick();
+ assert.match($('notice').textContent,/saved on this computer.*not on the website/i);
  assert.equal(drafts.get('1').article.title,'A new story');
  assert.equal(drafts.get('1').article.delta.ops[0].insert,'Article body\n');
  await $('manage').onclick();assert.match($('draft-list').textContent,/A new story/);
