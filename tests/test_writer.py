@@ -18,6 +18,7 @@ from meetween_writer.content import (
     parse_article,
     process_image,
     render_body,
+    youtube_id,
 )
 from meetween_writer.github import GitHubError, TransientGitHubError
 from meetween_writer.publishing import RETRYING, Publisher, allowed_paths
@@ -1017,3 +1018,95 @@ def test_cli_offline_sign_in_check_is_temporary():
     with pytest.raises(GitHubError, match="Connect to GitHub") as exc:
         gh.identity()
     assert not isinstance(exc.value, TransientGitHubError)
+
+
+VIDEO = "dQw4w9WgXcQ"
+EMBED = (
+    '<iframe width="560" height="315" src="https://www.youtube.com/embed/'
+    + VIDEO
+    + '?si=AbC" title="YouTube video player" frameborder="0" allow="accelerometer;'
+    ' autoplay; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"'
+    " allowfullscreen></iframe>"
+)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"https://www.youtube.com/watch?v={VIDEO}",
+        f"https://www.youtube.com/watch?feature=share&v={VIDEO}&t=42",
+        f"https://m.youtube.com/watch?v={VIDEO}",
+        f"https://youtu.be/{VIDEO}?si=xyz",
+        f"https://www.youtube.com/shorts/{VIDEO}",
+        f"https://www.youtube.com/live/{VIDEO}",
+        f"https://www.youtube-nocookie.com/embed/{VIDEO}".replace("-nocookie", ""),
+        f"  https://youtu.be/{VIDEO}  ",
+        EMBED,
+        EMBED.replace("youtube.com", "youtube-nocookie.com"),
+    ],
+)
+def test_youtube_links_and_embed_code_are_recognised(text):
+    assert youtube_id(text) == VIDEO
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"Watch https://youtu.be/{VIDEO}",
+        f"https://evil.example/watch?v={VIDEO}",
+        f"https://youtube.com.evil.example/watch?v={VIDEO}",
+        f"https://youtu.be/{VIDEO}x",
+        f'https://www.youtube.com/watch?v={VIDEO}"',
+        "https://www.youtube.com/watch?v=short",
+        f"javascript://youtu.be/{VIDEO}",
+        f"https://www.youtube-nocookie.com/embed/{VIDEO}",
+        EMBED.replace("</iframe>", "</iframe><script>alert(1)</script>"),
+        EMBED.replace("src=", "onload=alert(1) src=").replace(VIDEO, "bad"),
+        f'<iframe src="https://evil.example/embed/{VIDEO}"></iframe>',
+    ],
+)
+def test_other_text_is_not_a_video(text):
+    assert youtube_id(text) is None
+
+
+def test_video_line_becomes_player_and_round_trips(article, image):
+    delta = {
+        "ops": [
+            {"insert": "Before.\n" + EMBED + "\n"},
+            {
+                "insert": f"https://youtu.be/{VIDEO}",
+                "attributes": {"link": f"https://youtu.be/{VIDEO}"},
+            },
+            {"insert": "\nAfter.\n"},
+        ]
+    }
+    shortcode = '{{< writer-video id="' + VIDEO + '" >}}'
+    assert (
+        delta_markdown(delta)
+        == f"Before\\.\n\n{shortcode}\n\n{shortcode}\n\nAfter\\.\n"
+    )
+    html = render_body(delta)
+    assert "iframe" not in html and "{{" not in html
+    assert html.count(f'<a href="https://www.youtube.com/watch?v={VIDEO}">') == 2
+    files = article_files(article.model_copy(update={"delta": delta}), image)
+    parsed = parse_article(files[f"{ROOT}/{article.article_id}/index.md"])
+    assert parsed.delta == delta
+
+
+def test_video_in_heading_or_list_or_last_line(article):
+    link = f"https://youtu.be/{VIDEO}"
+    heading = {"ops": [{"insert": link}, {"insert": "\n", "attributes": {"header": 2}}]}
+    assert "writer-video" not in delta_markdown(heading)
+    listed = {
+        "ops": [{"insert": link}, {"insert": "\n", "attributes": {"list": "bullet"}}]
+    }
+    assert "writer-video" not in delta_markdown(listed)
+    last = {"ops": [{"insert": "Intro\n" + link}]}
+    assert delta_markdown(last).endswith('{{< writer-video id="' + VIDEO + '" >}}\n')
+
+
+def test_typed_shortcode_is_still_rejected():
+    with pytest.raises(ValueError, match="Template commands"):
+        delta_markdown(
+            {"ops": [{"insert": '{{< writer-video id="' + VIDEO + '" >}}\n'}]}
+        )

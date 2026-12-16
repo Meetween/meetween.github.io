@@ -1,0 +1,12 @@
+{{- /* Context: The Writer turns a YouTube link on its own line into this
+  shortcode; it writes only the 11-character video id.
+  What it does: Show the theme's lite YouTube player (thumbnail until play) in
+  privacy-enhanced mode (youtube-nocookie.com).
+  Purpose: Videos in Updates articles without pasted embed code. */ -}}
+{{- $id := .Get "id" -}}
+{{- if not (findRE `^[A-Za-z0-9_-]{11}$` $id) -}}
+  {{- errorf "writer-video: invalid YouTube id %q in %s" $id .Position -}}
+{{- end -}}
+<div class="update-video">
+  <youtube-lite videoid="{{ $id }}" nocookie videotitle="YouTube video"></youtube-lite>
+</div>
