@@ -16,7 +16,7 @@ dependencies = [
   "markdown-it-py>=3,<5",
   "bleach>=6,<7",
   "platformdirs>=4,<5",
-  "filelock>=3,<4",
+  "filelock>=3,<5",
 ]
 
 [project.scripts]
