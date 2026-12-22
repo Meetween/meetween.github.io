@@ -8,7 +8,7 @@ import re
 import unicodedata
 import warnings
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 import bleach
 import yaml
@@ -113,6 +113,57 @@ def escape_markdown(text: str) -> str:
     )
 
 
+YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
+EMBED_HOSTS = YOUTUBE_HOSTS | {"youtube-nocookie.com", "www.youtube-nocookie.com"}
+IFRAME = re.compile(
+    r"""<iframe\b[^<>]*?\ssrc=["']([^"'<>\s]+)["'][^<>]*>\s*</iframe>""",
+    re.IGNORECASE,
+)
+# The one template command articles may contain; only delta_markdown writes it.
+VIDEO_SHORTCODE = re.compile(r'^\{\{< writer-video id="([A-Za-z0-9_-]{11})" >\}\}$')
+
+
+def youtube_id(text: str) -> str | None:
+    """Context: Writers add a video by pasting a YouTube link, or YouTube's own
+    embed code, on a line by itself.
+
+    What it does: Return the 11-character video identifier, or None.
+    Purpose: Only the identifier reaches the website; pasted code never does.
+    """
+    text = text.strip()
+    match = IFRAME.fullmatch(text)
+    if match:
+        text = match[1]
+        hosts = EMBED_HOSTS
+    else:
+        hosts = YOUTUBE_HOSTS | {"youtu.be"}
+    if any(c.isspace() for c in text):
+        return None
+    url = urlparse(text)
+    if url.scheme not in ("https", "http") or url.hostname not in hosts:
+        return None
+    parts = url.path.strip("/").split("/")
+    if url.hostname == "youtu.be" and len(parts) == 1:
+        candidate = parts[0]
+    elif len(parts) == 2 and parts[0] in ("embed", "shorts", "live"):
+        candidate = parts[1]
+    elif parts == ["watch"] and not match:
+        values = [v for k, v in parse_qsl(url.query) if k == "v"]
+        candidate = values[0] if len(values) == 1 else ""
+    else:
+        return None
+    return candidate if YOUTUBE_ID.fullmatch(candidate) else None
+
+
+def video_line(video: str) -> str:
+    return f'{{{{< writer-video id="{video}" >}}}}'
+
+
+def video_url(video: str) -> str:
+    return f"https://www.youtube.com/watch?v={video}"
+
+
 def delta_markdown(delta: dict) -> str:
     """Context: Quill supplies text fragments and their formatting (a Delta).
 
@@ -122,7 +173,7 @@ def delta_markdown(delta: dict) -> str:
     ops = delta.get("ops") if isinstance(delta, dict) else None
     if not isinstance(ops, list) or not 1 <= len(ops) <= 10000:
         raise ValueError("The article body is missing or too large.")
-    lines, current, total, has_text = [], "", 0, False
+    lines, current, raw, total, has_text = [], "", "", 0, False
     for op in ops:
         if (
             not isinstance(op, dict)
@@ -178,16 +229,22 @@ def delta_markdown(delta: dict) -> str:
                         )
                     rendered = f"[{rendered}](<{link}>)"
             current += leading + rendered + trailing
+            raw += fragment
             if i < len(fragments) - 1:
                 prefix = "#" * attrs["header"] + " " if attrs.get("header") else ""
                 if attrs.get("list"):
                     prefix = "- " if attrs["list"] == "bullet" else "1. "
-                # Indentation would start a Markdown code block and trailing
-                # spaces a hard line break; neither is an editor format.
-                lines.append((prefix + current.strip(), bool(attrs.get("list"))))
-                current = ""
+                video = None if prefix else youtube_id(raw)
+                if video:
+                    lines.append((video_line(video), False))
+                else:
+                    # Indentation would start a Markdown code block and trailing
+                    # spaces a hard line break; neither is an editor format.
+                    lines.append((prefix + current.strip(), bool(attrs.get("list"))))
+                current = raw = ""
     if current.strip():
-        lines.append((current.strip(), False))
+        video = youtube_id(raw)
+        lines.append((video_line(video) if video else current.strip(), False))
     if not has_text:
         raise ValueError("Write the article body before publishing.")
     result = ""
@@ -199,7 +256,14 @@ def delta_markdown(delta: dict) -> str:
 
 
 def render_body(delta: dict) -> str:
-    html = MarkdownIt("commonmark", {"html": False}).render(delta_markdown(delta))
+    # The editor preview cannot play videos; show a link where each one goes.
+    markdown = "\n".join(
+        f"▶ **YouTube video** (plays on the website): [{url}](<{url}>)"
+        if (match := VIDEO_SHORTCODE.fullmatch(line)) and (url := video_url(match[1]))
+        else line
+        for line in delta_markdown(delta).split("\n")
+    )
+    html = MarkdownIt("commonmark", {"html": False}).render(markdown)
     return bleach.clean(
         html,
         tags={"p", "br", "h2", "h3", "strong", "em", "a", "ul", "ol", "li"},

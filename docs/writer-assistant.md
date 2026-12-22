@@ -202,6 +202,7 @@ Click **New article**. The form has these parts:
 Helpful facts:
 
 - **iPhone photos (HEIC)** are not accepted. On a Mac: open the photo in **Preview → File → Export…**, choose **JPEG**, **Save**. On Windows: open it in **Photos**, use **… → Save as**, choose **.jpg**. If that does not work, they can send the photo to the technical contact.
+- **YouTube videos:** paste the video's link (for example `https://youtu.be/…`), or the code from YouTube's **Share → Embed → Copy**, on a **line by itself**, with no other words on that line. The website shows a video player there; **Preview** shows a "YouTube video" link in its place. Only YouTube is supported; other embed code is shown as plain text, so remove it. A link inside a sentence stays an ordinary link.
 - **Links:** select the words, click the link icon, paste an address starting with `https://`, press Enter.
 - **Pasting from Word or Google Docs works.** Headings become the two supported sizes; images, tables and colours inside the text are dropped, because only the main image is supported. Ask them to check the text after pasting.
 - **Saving is automatic.** At the top of the form, "Saving…" changes to "Saved on this computer · _time_". **Save draft** saves immediately.

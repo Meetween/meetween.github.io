@@ -126,7 +126,7 @@ Choose **New article**, then fill in:
 3. **Image description:** a brief description for people using software that reads pages aloud.
 4. **Preview text:** the short introduction shown on the Updates card.
 5. **Tags:** optional topics, separated by commas.
-6. **Article text:** use the toolbar for section headings, bold, italic, links and lists. Additional images, embedded content and raw HTML are not supported.
+6. **Article text:** use the toolbar for section headings, bold, italic, links and lists. To add a **YouTube video**, paste its link, or the code from YouTube's **Share → Embed**, on a line by itself: the website shows a video player there (the preview shows a link instead). Other embedded content, additional images and raw HTML are not supported.
 
 Changes are automatically saved on this computer. **Save draft** saves immediately. Wait for “Saved on this computer” before closing the application. Local drafts are not shared between computers or writers and are not backed up to GitHub.
 
