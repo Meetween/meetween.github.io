@@ -34,6 +34,13 @@ writer_delta:
       in Poland.
 
 
+      Prefer to watch? '
+  - attributes:
+      link: https://www.linkedin.com/feed/update/urn:li:ugcPost:7543258839324815360
+    insert: See the video interview on LinkedIn
+  - insert: '.
+
+
       '
   - attributes:
       bold: true
@@ -143,6 +150,10 @@ draft: false
 ### **Meet the Expert: Marek Kasztelnik on the infrastructure behind Meetween**
 
 Training AI models that understand speech in many languages takes a large amount of computing power and people who know how to use it well\. In the new episode of Meet the Expert, our video interview series, we talk to Marek Kasztelnik from [our partner](<https://www.meetween.eu/consortium/>), ACK Cyfronet AGH, in Kraków, the oldest and largest supercomputer centre in Poland\.
+
+
+
+Prefer to watch? [See the video interview on LinkedIn](<https://www.linkedin.com/feed/update/urn:li:ugcPost:7543258839324815360>)\.
 
 
 
